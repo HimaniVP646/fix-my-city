@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FixMyCity Manual Testing</title>
+</head>
+<body>
+    <h2>Citizen Registration Test</h2>
+
+    <input id="name" placeholder="Name"><br><br>
+    <input id="email" type="email" placeholder="Email"><br><br>
+    <input id="password" type="password" placeholder="Password"><br><br>
+    <input id="phone" placeholder="Phone"><br><br>
+
+    <button onclick="registerCitizen()">Register</button>
+    <button onclick="loginCitizen()">Login</button>
+    <button onclick="getCurrentUser()">Get Current User</button>
+
+    <pre id="result"></pre>
+
+    <script>
+        
+async function registerCitizen() {
+    const result = document.getElementById("result");
+
+    result.textContent = "Connecting to Flask...";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/auth/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: document.getElementById("name").value,
+                    email: document.getElementById("email").value,
+                    password: document.getElementById("password").value,
+                    phone: document.getElementById("phone").value
+                })
+            }
+        );
+
+        result.textContent = "Flask responded! Status: " + response.status;
+
+        const data = await response.json();
+
+        result.textContent += "\n" + JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        result.textContent = "Request failed: " + error.message;
+    }
+}
+async function loginCitizen() {
+    const result = document.getElementById("result");
+
+    result.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/auth/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: document.getElementById("email").value,
+                    password: document.getElementById("password").value
+                })
+            }
+        );
+
+        const data = await response.json();
+        if (response.ok) {
+            localStorage.setItem("accessToken", data.data.token);
+}
+
+        result.textContent =
+            "Status: " + response.status + "\n" +
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        result.textContent = "Request failed: " + error.message;
+    }
+}
+async function getCurrentUser() {
+    const result = document.getElementById("result");
+    const token = localStorage.getItem("accessToken");
+
+    if (!token) {
+        result.textContent = "Please login first!";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/auth/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        result.textContent =
+            "Status: " + response.status + "\n" +
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        result.textContent = "Request failed: " + error.message;
+    }
+}
+    </script>
+</body>
+</html>
